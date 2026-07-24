@@ -1,95 +1,88 @@
-import { useState, useEffect,useRef } from "react";
-import './App.css'
+import {  useState, useEffect,useRef } from "react"
 
 function Welcome (props) {
-  return (
+  return(
     <h2>
       Welcome {props.name}
-      </h2>
-  );
+    </h2>
+  )
 }
 
-function App() {
+function App () {
 
-  const [name, setName] = useState("");
-  const [department, setDepartment] = useState("");
-  const [employees, setEmployees] = useState([]);
-  const [error, setError] = useState("")
-  const [editingEmployee, setEditingEmployee] = useState(null);
+const [name, setName] = useState("");
+const [department, setDepartment] = useState("");
+const [error, setError] = useState("")
+const [employees, setEmployees] = useState([]);
+const [editingEmployee, setEditingEmployee] = useState(null);
 
-  console.log(editingEmployee);
+console.log("App Rendered");
 
-  //CREATE  
 
-  function addEmployee(){ 
+//Create
 
-    if(!name || !department){
-      setError("Plese fill all fields.")
-      return;
-    }
+function addEmployee() {
 
+  if(!name || !department){
+    setError("Plese fill all fields")
+    return; 
+  }
   const employee = {
-     id: Date.now(),
-     name,
-     department,
+    id: Date.now(),
+    name,
+    department
   };
 
   console.log(employee);
   
-setEmployees([...employees , employee]);  
 
-  //clere inputs
-    setName("")
-    setDepartment("")
+  setEmployees([...employees,employee]);
 
-  //clere error
+  //Clere Input
+  setName("")
+  setDepartment("")
+
+  //Clere Error
   setError("")
+}
 
-  }
+//Delete
 
-  // DELETE
+function deleteEmployee(id) {
 
-  function deleteEmployee(index){
+  const updateEmployees = employees.filter((employee) => {
+    return employee.id !== id;
+  });
 
-    const updateEmployees = employees.filter((employee, i) => {
-      return i !== index;
-    });
+  setEmployees(updateEmployees);
+}
 
-    setEmployees(updateEmployees);
-    
-  }
+//Edit
 
-  //EDIT
-
-  function editEmployee(employee) {
+function editEmployee (employee) {
 
   setName(employee.name);
   setDepartment(employee.department);
 
   setEditingEmployee(employee);
-
 }
 
-//UPDATE
+//Update
 
-function updateEmployee() {
+function updateEmployee () {
 
-  const updatedEmployees =
-    employees.map((employee) => {
+  const updatedEmployees = employees.map((employee) => {
 
-      if (employee.id === editingEmployee.id) {
+    if(employee.id === editingEmployee.id){
 
-        return {
-          ...employee,
-          name,
-          department,
-        };
-
-      }
-
-      return employee;
-
-    });
+      return{
+        ...employee,
+        name,
+        department,
+      };
+    }
+    return employee;
+  });
 
   setEmployees(updatedEmployees);
 
@@ -97,83 +90,72 @@ function updateEmployee() {
 
   setName("");
   setDepartment("");
-} 
+}
 
   useEffect(() => {
     inputRef.current.focus();
-     }, []);
+  },[])
 
-const inputRef = useRef(null);
-  
+  const inputRef = useRef(null);
 
-  return (
+  return(
     <div>
 
-      <Welcome name ={name}/>
+          <Welcome name = {name}/>
 
-      <h1>Employee Management</h1>
+          <h1>Employee Management </h1>
 
-      <input
-      ref={inputRef}
-       type="text"
-       placeholder="Enter Name"
-       value={name}
-       onChange={(e) => setName(e.target.value)}
-      />
+          <input 
+          ref={inputRef}
+          type="text"
+          placeholder="Enter Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+           /> 
 
-      <br /><br />
+           <br /><br />
 
-       <input
-       type="text"
-       placeholder="Enter Department"
-       value={department}
-       onChange={(e) => setDepartment(e.target.value)}
-      />
+           <input
+            type="text" 
+            placeholder="Enter Department"
+            value={department}
+            onChange={(e) => setDepartment(e.target.value)}
+            />
 
-      <br /><br />
+            <br /><br />
 
-      {error && <p>{error}</p>}
+            {error && <p>{error}</p>}
+          
+            <button onClick={editingEmployee ? updateEmployee :addEmployee}>
+              {editingEmployee ? "update Employee": "AddEmployee"}</button>
 
-      <button onClick={
-             editingEmployee
-            ? updateEmployee
-            : addEmployee
-        }
-      >
-        {
-          editingEmployee
-            ? "Update Employee"
-            : "Add Employee"
-        }
-      </button>
+            <br /><br />
 
-      <br /><br />
+            <h3>Name:{name}</h3>
+            <h3>Department:{department}</h3>
 
+            <hr />
 
-      <h3>Name:{name}</h3>
-      <h3>Department:{department}</h3>
+            <h2>Employees</h2>
 
-<hr />
+            {
+              employees.map((employee) => (
+                <div key={employee.id}>
+                  <h3>{employee.name}</h3>
+                  <p>{employee.department}</p>
 
-<h2>Employees</h2>
+                  <button onClick={() => editEmployee(employee)}>Edit</button>
 
-{
-  employees.map((employee) => (
-    <div key={employee.id}>
-      <h3>{employee.name}</h3>
-      <p>{employee.department}</p>
+                  <button onClick={() =>  deleteEmployee(employee.id)}>Delete</button>
 
-      <button onClick={() => editEmployee(employee)}>Edit</button>
+                  <hr />
+                </div>
+              ))
+            }
 
-      <button onClick={() => deleteEmployee(employee.id)}>Delete</button>
-
-      <hr />
-    </div>
-  ))
-}
-     
-    </div>
+    </div>    
+    
   );
 }
 
-export default App;
+export default App
